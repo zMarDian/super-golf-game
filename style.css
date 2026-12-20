@@ -44,3 +44,4 @@ small{font-size:14px;opacity:.6}
 #prog i{display:block;height:100%;width:0;background:var(--ink)}
 #bar{border-radius:9px}
 #speed{position:fixed;top:16px;right:18px;font-size:22px;opacity:.75}
+#snd{position:fixed;right:14px;bottom:14px;z-index:5;font-size:14px;padding:4px 14px;background:rgba(255,255,255,.5)}
