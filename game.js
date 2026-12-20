@@ -43,19 +43,26 @@ let best=0;const gb=m=>{try{return +localStorage.getItem('sgg-best-'+m)||(m=='cl
 const FX=[],MOTES=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),z:Math.random(),s:Math.random()*9}));
 let shake=0,flash=0,EN=0,PULSE=0,muted=false,AC=null;
 try{muted=localStorage.getItem('sgg-mute')=='1'}catch(e){}
-const bgm=new Audio('beyond-the-surface.mp3');bgm.loop=true;bgm.volume=.5;
+const mk=f=>{const a=new Audio(f);a.loop=true;a.volume=.5;a.preload='auto';return a};
+const TR={menu:mk('clair-de-lune.mp3'),zen:mk('beyond-the-surface.mp3'),classic:mk('8bt.mp3')};let want='menu';
 const sndBtn=$('snd'),padEl=$('pad');
 function syncSnd(){sndBtn.textContent=muted?'sound off':'sound on'}
-function music(){if(muted)bgm.pause();else bgm.play().catch(()=>{})}
-sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('sgg-mute',muted?1:0)}catch(e){}syncSnd();music()};syncSnd();
-function energy(){                                                          // loudness of the song right now, 0..1
-  if(bgm.paused)return .25+.1*Math.sin(performance.now()/2000);
-  const i=bgm.currentTime/MUS.dt,k=Math.floor(i),a=MUS.env[k%MUS.env.length],b=MUS.env[(k+1)%MUS.env.length];return a+(b-a)*(i-k);
+function music(w){
+  if(w){if(w!=want&&w!='menu')TR[w].currentTime=0;want=w}
+  for(const k in TR)if(k!=want)TR[k].pause();
+  if(muted)TR[want].pause();else TR[want].play().catch(()=>{});
 }
-function pulse(){                                                           // beat pulse once the song's groove kicks in
-  const t=bgm.currentTime-MUS.off;
-  if(bgm.paused||t<0||EN<.35)return .5+.5*Math.sin(performance.now()/900);
-  return Math.pow(1-((t*MUS.bpm/60)%1),2);
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!muted&&TR[want].paused)music()}));   // browsers need a first tap before any audio
+sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('sgg-mute',muted?1:0)}catch(e){}syncSnd();music()};syncSnd();
+function energy(){                                                          // loudness of the current song right now, 0..1
+  const T=TR[want],M=MUS[want];
+  if(T.paused)return .25+.1*Math.sin(performance.now()/2000);
+  const i=T.currentTime/M.dt,k=Math.floor(i),a=M.env[k%M.env.length],b=M.env[(k+1)%M.env.length];return a+(b-a)*(i-k);
+}
+function pulse(){                                                           // beat pulse when the song has a steady beat
+  const T=TR[want],M=MUS[want],t=T.currentTime-M.off;
+  if(T.paused||!M.bpm||t<0||EN<.35)return .5+.5*Math.sin(performance.now()/900);
+  return Math.pow(1-((t*M.bpm/60)%1),2);
 }
 function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
 function tone(f,d,type,v,f2,t0){
@@ -212,13 +219,13 @@ const toW=(x,y)=>({x:(x-W/2)/sc+cam.x,y:(y-H/2)/sc+cam.y});
 const dist=()=>Math.max(0,Math.floor((ball.x-SX)/10));
 const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const say=t=>{if(TOUCH)t=t.replace(/aim with.*/,'drag to aim, let go to lock').replace(/^click or space to stop/,'tap to stop')
-  .replace('hold w a s d to steer the ball slowly','hold the arrows to steer').replace(/click/g,'tap').replace(/Click/g,'Tap');hintEl.textContent=t};
+  .replace('in the air, hold w a s d to steer the ball slowly','hold the arrows to steer').replace(/click/g,'tap').replace(/Click/g,'Tap');hintEl.textContent=t};
 const spd=t=>(.9+1.8*t*t*t)*pw.m*Math.min(1.5,1+.05*(stage-1));                         // meter gets faster toward ultra
 function aimDir(){if(fixedDir)return fixedDir;const w=toW(mx,my),dx=w.x-ball.x,dy=w.y-ball.y,l=Math.hypot(dx,dy)||1;return{x:dx/l,y:dy/l}}
 function toast(t,c){toastEl.textContent=t;toastEl.className='';void toastEl.offsetWidth;toastEl.className='show c-'+c}
 function reset(){ball={x:SX,y:480-BR,vx:0,vy:0,on:'g',rest:'g',still:0};safe={x:ball.x,y:ball.y}}
-function start(m){mode=m;best=gb(m);newWorld();reset();strokes=0;stage=1;cam.x=SX+200;cam.y=440;lock={x:.707,y:-.707};fixedDir=lock;S='aim';$('menu').hidden=true;$('hud').hidden=false;say(AIMHINT);music();loadSfx()}
-function toMenu(){S='menu';$('menu').hidden=false;$('hud').hidden=true;$('power').hidden=true;padEl.hidden=true;$('menu').classList.remove('modes-on');say('');$('mbest').textContent='classic '+gb('classic')+' m, zen '+gb('zen')+' m'}
+function start(m){mode=m;best=gb(m);newWorld();reset();strokes=0;stage=1;cam.x=SX+200;cam.y=440;lock={x:.707,y:-.707};fixedDir=lock;S='aim';$('menu').hidden=true;$('hud').hidden=false;say(AIMHINT);music(m);loadSfx()}
+function toMenu(){S='menu';$('menu').hidden=false;$('hud').hidden=true;$('power').hidden=true;padEl.hidden=true;$('menu').classList.remove('modes-on','traits-on');music('menu');say('');$('mbest').textContent='classic '+gb('classic')+' m, zen '+gb('zen')+' m'}
 function cancel(){if(S=='power'){S='aim';$('power').hidden=true;say(AIMHINT)}}
 function shoot(){
   const t=TIERS[tierAt(pw.t)],v=curve(pw.t).v,m=ball.rest=='s'?.8:1;
@@ -270,7 +277,9 @@ addEventListener('keyup',e=>{delete keys[KEYMAP[e.code]]});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 $('play').onclick=()=>$('menu').classList.add('modes-on');
 $('zen').onclick=()=>start('zen');
-$('classic').onclick=()=>start('classic');
+$('classic').onclick=()=>$('menu').classList.add('traits-on');
+$('tplay').onclick=()=>start('classic');
+$('tback').onclick=()=>$('menu').classList.remove('traits-on');
 $('mback').onclick=()=>$('menu').classList.remove('modes-on');
 $('back').onclick=toMenu;
 
@@ -388,7 +397,7 @@ function draw(T){
   }
   cx.fillStyle='#fff';cx.strokeStyle='rgba(36,64,90,.45)';cx.lineWidth=1.5;cx.beginPath();circ(b.x,b.y,BR);cx.fill();cx.stroke();
   if(S=='aim'){cx.strokeStyle='rgba(36,64,90,.5)';cx.lineWidth=2;cx.beginPath();circ(b.x,b.y,15+5*PULSE);cx.stroke()}
-  if(S=='fly'){const l=Math.hypot(tl.x,tl.y);if(l>.05)arrow({x:tl.x/l,y:tl.y/l},Math.min(1,l))}
+  if(S=='fly'&&!b.on){const l=Math.hypot(tl.x,tl.y);if(l>.05)arrow({x:tl.x/l,y:tl.y/l},Math.min(1,l))}
   for(const f of FX){const k=1-f.l/f.m;cx.globalAlpha=k;                                    // hit effects
     if(f.ring){cx.strokeStyle=f.c;cx.lineWidth=f.w*k+1;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.stroke()}
     else{cx.fillStyle=f.c;cx.beginPath();circ(f.x,f.y,f.r*(.4+k*.6));cx.fill()}}
@@ -404,6 +413,7 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const b=ball;
   EN+=(energy()-EN)*Math.min(1,dt*6);PULSE=pulse();
+  {const T=TR[want],E=MUS[want].end;if(E&&T.currentTime>=E)T.currentTime=0}                  // loop before the silent tail
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.l+=dt;
     if(f.l>=f.m){FX.splice(i,1);continue}
     if(f.ring)f.r+=f.vr*dt*(1-f.l/f.m);else{f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt;f.vx*=Math.pow(.3,dt)}}
@@ -416,7 +426,7 @@ function frame(now){
     if(S=='fly'){
       const ux=(keys.d?1:0)-(keys.a?1:0),uy=(keys.s?1:0)-(keys.w?1:0);        // steering: tilt builds for 1s, eases off when released
       tl.x+=cl(ux-tl.x,-dt*(ux?1:2),dt*(ux?1:2));tl.y+=cl(uy-tl.y,-dt*(uy?1:2),dt*(uy?1:2));
-      b.vx+=tl.x*45*dt;b.vy+=tl.y*110*dt;
+      if(!b.on){b.vx+=tl.x*45*dt;b.vy+=tl.y*110*dt}                         // steering only works in the air
       $('speed').textContent=Math.round(Math.hypot(b.vx,b.vy)*.08)+' km/h';
       b.on=null;for(let i=0;i<4;i++)sub(dt/4);
       if(b.sfx){snd(b.sfx);b.sfx=0}
