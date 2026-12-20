@@ -11,6 +11,7 @@
 
 <div id="hud" hidden>
   <button id="back">menu</button>
+  <div id="speed" hidden></div>
   <div id="dist"><b id="m">0</b><span>m</span></div>
   <div id="prog"><i id="pf"></i></div>
   <div id="sub">stage <span id="stg">1</span>, best <span id="best">0</span> m, strokes <span id="st">0</span></div>
@@ -30,12 +31,13 @@
   <button id="play">Play</button>
   <ol class="how">
     <li>Click the ball.</li>
-    <li>Aim with the mouse, or tilt with W A S D, then click or press space to lock.</li>
+    <li>Aim with the mouse, then click or press space to lock.</li>
     <li>Click again to stop the power meter.</li>
+    <li>While the ball moves, hold W A S D to steer it slowly.</li>
   </ol>
   <div class="dots"><i class="weak"></i><i class="normal"></i><i class="gold"></i><i class="mythic"></i><i class="ultra"></i></div>
   <small>weak is easy to time, ultra is not</small>
-  <small>Sand slows the ball. Ramps launch it. Boosters speed it up. Reach the flag to clear a stage.</small>
+  <small>Sand slows the ball. Ramps launch it. Boosters speed it up. Wooden bridges, fences and stairs get tougher every stage. Reach the flag to clear it.</small>
   <small>Your best: <span id="mbest">0</span> m</small>
 </main>
 <script src="game.js"></script>
