@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Super Golf Game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <button id="back">menu</button>
+  <div id="dist"><b id="m">0</b><span>m</span></div>
+  <div id="sub">best <span id="best">0</span> m, strokes <span id="st">0</span></div>
+</div>
+
+<div id="power" hidden>
+  <div id="tier">weak</div>
+  <div id="bar"></div>
+</div>
+
+<div id="toast"></div>
+<div id="hint"></div>
+
+<main id="menu">
+  <h1>Super <b>Golf</b> Game</h1>
+  <p>an endless floating valley</p>
+  <button id="play">Play</button>
+  <ol class="how">
+    <li>Click the ball.</li>
+    <li>Aim with the mouse, then click to lock.</li>
+    <li>Click again to stop the power meter.</li>
+  </ol>
+  <div class="dots"><i class="weak"></i><i class="normal"></i><i class="gold"></i><i class="mythic"></i><i class="rainbow"></i></div>
+  <small>weak is easy to time, rainbow is not</small>
+  <small>Sand slows the ball. Bridges connect islands. Ramps launch.</small>
+  <small>Your best: <span id="mbest">0</span> m</small>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
