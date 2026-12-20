@@ -38,7 +38,7 @@ const FX=[],MOTES=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),z
 let shake=0,flash=0,EN=0,PULSE=0,muted=false,AC=null;
 try{muted=localStorage.getItem('sgg-mute')=='1'}catch(e){}
 const bgm=new Audio('beyond-the-surface.mp3');bgm.loop=true;bgm.volume=.5;
-const sndBtn=$('snd');
+const sndBtn=$('snd'),padEl=$('pad');
 function syncSnd(){sndBtn.textContent=muted?'sound off':'sound on'}
 function music(){if(muted)bgm.pause();else bgm.play().catch(()=>{})}
 sndBtn.onclick=()=>{muted=!muted;try{localStorage.setItem('sgg-mute',muted?1:0)}catch(e){}syncSnd();music()};syncSnd();
@@ -63,7 +63,7 @@ function noise(d,v,fc){
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='lowpass';f.frequency.value=fc;g.gain.value=v;
   s.connect(f).connect(g).connect(a.destination);s.start();
 }
-function snd(n){
+function synth(n){
   if(n===0){tone(170,.14,'triangle',.3,80);noise(.06,.15,900)}
   else if(n===1){tone(260,.12,'triangle',.3,110);noise(.08,.2,2500)}
   else if(n===2){tone(190,.12,'triangle',.3,90);tone(880,.28,'sine',.22);tone(1320,.34,'sine',.15,0,.04);noise(.07,.2,3000)}
@@ -74,6 +74,30 @@ function snd(n){
   else if(n=='splash')noise(.5,.3,1200);
   else if(n=='fall')tone(400,.5,'sine',.2,90);
   else if(n=='stage')[523,659,784,1047].forEach((f,i)=>tone(f,.45,'sine',.2,0,i*.1));
+}
+const BUF={};let sfxLoading=false;
+function loadSfx(){                                                         // real sound effects (sfx/*.wav), synth is the fallback
+  const a=ac();if(!a||sfxLoading)return;sfxLoading=true;
+  ['impact','coin','destroy','break','blaster','jump_b','fall','enemy_attack'].forEach(n=>fetch('sfx/'+n+'.wav').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(d=>{BUF[n]=d}).catch(()=>{}));
+}
+function play(n,rate,gain,delay,lp){
+  const a=ac(),b=BUF[n];if(!a||!b||muted)return;
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=gain;let o=s;
+  if(lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;s.connect(f);o=f}
+  o.connect(g).connect(a.destination);s.start(a.currentTime+(delay||0));
+}
+function snd(n){                                                            // big hits layer a boom with chime sparkles: explosive, but not an explosion
+  if(!(BUF.coin&&BUF.destroy&&BUF.impact))return synth(n);
+  if(n===0)play('impact',1.35,.5);
+  else if(n===1)play('impact',1,.8);
+  else if(n===2){play('impact',1.1,.7);play('coin',1,.55);play('coin',1.5,.35,.07)}
+  else if(n===3){play('destroy',1.35,.7,0,3500);play('break',.9,.6);play('coin',.75,.6,.05);play('coin',1.2,.45,.12)}
+  else if(n===4){play('destroy',.8,1);play('destroy',1.25,.5,.02);play('impact',.6,1);play('break',.7,.7,.03);[1,1.26,1.5,2].forEach((r,i)=>play('coin',r,.55,.1+i*.07))}
+  else if(n=='boing')play('jump_b',1,.9);
+  else if(n=='boom')play('blaster',.55,.9);
+  else if(n=='splash')play('enemy_attack',.8,.7,0,2500);
+  else if(n=='fall')play('fall',.7,.8);
+  else if(n=='stage')[1,1.26,1.5,2].forEach((r,i)=>play('coin',r,.55,i*.1));
 }
 function burst(n,sp,cols,life,r){
   for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random()*.7);
@@ -86,7 +110,7 @@ function hit(i){                                                            // s
   else if(i==3){burst(46,440,['#a45be6','#c58cff','#7b3fe4'],.95,4.5);ring(400,'#a45be6',5);ring(250,'#d9b3ff',3);shake=5}
   else if(i==4){burst(130,780,()=>'hsl('+(Math.random()*360|0)+',95%,62%)',1.4,6);for(let k=0;k<4;k++)ring(500+k*180,'hsl('+k*80+',95%,62%)',9);shake=14;flash=1}
 }
-function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;sc=cl(Math.min(W/1100,H/640),.5,1.4)}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;sc=cl(Math.min(W/(W<H?700:1100),H/640),.55,1.4)}
 addEventListener('resize',resize);resize();
 
 /* ---------- procedural hills ---------- */
@@ -175,13 +199,15 @@ function sub(dt){
 /* ---------- game flow ---------- */
 const toW=(x,y)=>({x:(x-W/2)/sc+cam.x,y:(y-H/2)/sc+cam.y});
 const dist=()=>Math.max(0,Math.floor((ball.x-SX)/10));
-const say=t=>hintEl.textContent=t;
+const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+const say=t=>{if(TOUCH)t=t.replace(/^aim with.*/,'drag to aim, let go to lock. Drag back onto the ball to cancel').replace(/^click or space to stop/,'tap to stop')
+  .replace('hold w a s d to steer the ball slowly','hold the arrows to steer').replace(/click/g,'tap').replace(/Click/g,'Tap');hintEl.textContent=t};
 const spd=t=>(.9+1.8*t*t*t)*pw.m*Math.min(1.5,1+.05*(stage-1));                         // meter gets faster toward ultra
 function aimDir(){const w=toW(mx,my),dx=w.x-ball.x,dy=w.y-ball.y,l=Math.hypot(dx,dy)||1;return{x:dx/l,y:dy/l}}
 function toast(t,c){toastEl.textContent=t;toastEl.className='';void toastEl.offsetWidth;toastEl.className='show c-'+c}
 function reset(){ball={x:SX,y:480-BR,vx:0,vy:0,on:'g',rest:'g',still:0};safe={x:ball.x,y:ball.y}}
-function start(){newWorld();reset();strokes=0;stage=1;cam.x=SX+200;cam.y=440;S='idle';$('menu').hidden=true;$('hud').hidden=false;say('click the ball');music()}
-function toMenu(){S='menu';$('menu').hidden=false;$('hud').hidden=true;$('power').hidden=true;say('');$('mbest').textContent=best}
+function start(){newWorld();reset();strokes=0;stage=1;cam.x=SX+200;cam.y=440;S='idle';$('menu').hidden=true;$('hud').hidden=false;say('click the ball');music();loadSfx()}
+function toMenu(){S='menu';$('menu').hidden=false;$('hud').hidden=true;$('power').hidden=true;padEl.hidden=true;$('menu').classList.remove('modes-on');say('');$('mbest').textContent=best}
 function cancel(){if(S=='aim'||S=='power'){S='idle';$('power').hidden=true;say('click the ball')}}
 function shoot(){
   const t=TIERS[tierAt(pw.t)],v=curve(pw.t).v,m=ball.rest=='s'?.8:1;
@@ -202,10 +228,24 @@ function lockAim(){lock=aimDir();S='power';pw.t=0;pw.d=1;pw.m=1;pb=0;$('power').
 cv.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
 cv.addEventListener('pointerdown',e=>{
   mx=e.clientX;my=e.clientY;
+  if(e.pointerType=='touch'){                                                 // phone: tap the ball, drag to aim, let go to lock
+    if(S=='idle'){const w=toW(mx,my);if(Math.hypot(w.x-ball.x,w.y-ball.y)*sc<60){S='aim';say(AIMHINT);try{cv.setPointerCapture(e.pointerId)}catch(_){}}}
+    else if(S=='power')shoot();
+    return;
+  }
   if(e.button==2)return cancel();
   if(S=='idle'){const w=toW(mx,my);if(Math.hypot(w.x-ball.x,w.y-ball.y)*sc<40){S='aim';say(AIMHINT)}}
   else if(S=='aim')lockAim();
   else if(S=='power')shoot();
+});
+cv.addEventListener('pointerup',e=>{
+  if(e.pointerType=='touch'&&S=='aim'){const w=toW(e.clientX,e.clientY);if(Math.hypot(w.x-ball.x,w.y-ball.y)*sc<46)cancel();else lockAim()}
+});
+cv.addEventListener('pointercancel',()=>{if(S=='aim')cancel()});
+padEl.querySelectorAll('button').forEach(b=>{                               // on-screen steering arrows
+  const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{delete keys[k]}));
 });
 cv.addEventListener('contextmenu',e=>{e.preventDefault();cancel()});
 addEventListener('keydown',e=>{
@@ -218,7 +258,10 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{delete keys[KEYMAP[e.code]]});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
-$('play').onclick=start;$('back').onclick=toMenu;
+$('play').onclick=()=>$('menu').classList.add('modes-on');
+$('classic').onclick=start;
+$('mback').onclick=()=>$('menu').classList.remove('modes-on');
+$('back').onclick=toMenu;
 
 /* ---------- rendering ---------- */
 function ridge(par,ci,base,amp,f){
@@ -358,7 +401,7 @@ function frame(now){
   for(let i=0;i<8;i++)for(let c=0;c<3;c++)cur[i][c]+=(tg[i][c]-cur[i][c])*kk;
   if(S=='menu'){cam.x+=70*dt;cam.y+=(470-cam.y)*Math.min(1,dt*2)}
   else{
-    $('speed').hidden=S!='fly';
+    $('speed').hidden=S!='fly';padEl.hidden=!(TOUCH&&S=='fly');
     if(S=='fly'){
       const ux=(keys.d?1:0)-(keys.a?1:0),uy=(keys.s?1:0)-(keys.w?1:0);        // steering: tilt builds for 1s, eases off when released
       tl.x+=cl(ux-tl.x,-dt*(ux?1:2),dt*(ux?1:2));tl.y+=cl(uy-tl.y,-dt*(uy?1:2),dt*(uy?1:2));

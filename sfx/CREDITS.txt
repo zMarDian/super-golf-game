@@ -1,0 +1,2 @@
+Sound effects come from Kenney's open Starter Kits on GitHub (github.com/KenneyNL: Starter-Kit-FPS, Starter-Kit-3D-Platformer, Starter-Kit-Racing), MIT License, Copyright Kenney (kenney.nl). Converted to WAV and normalized. See LICENSE-Kenney-MIT.txt.
+The game layers, pitch-shifts and filters them for the hit effects. To use other sounds (e.g. from Pixabay), replace files here keeping the same names.

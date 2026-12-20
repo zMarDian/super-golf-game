@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#bfe3fb">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Super Golf Game</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -22,24 +24,38 @@
   <div id="bar"></div>
 </div>
 
+<div id="pad" hidden>
+  <div><button data-k="a" aria-label="steer left"></button><button data-k="d" aria-label="steer right"></button></div>
+  <div><button data-k="w" aria-label="steer up"></button><button data-k="s" aria-label="steer down"></button></div>
+</div>
+
 <div id="toast"></div>
 <div id="hint"></div>
 
 <main id="menu">
   <h1>Super <b>Golf</b> Game</h1>
   <p>endless rolling hills, stage after stage</p>
-  <button id="play">Play</button>
-  <ol class="how">
-    <li>Click the ball.</li>
-    <li>Aim with the mouse, then click or press space to lock.</li>
-    <li>Click again to stop the power meter.</li>
-    <li>While the ball moves, hold W A S D to steer it slowly.</li>
+  <button id="play" class="home">Play</button>
+  <ol class="how home">
+    <li>Click or tap the ball.</li>
+    <li>Aim with the mouse, then click or press space to lock. On a phone, drag from the ball and let go.</li>
+    <li>Click or tap again to stop the power meter.</li>
+    <li>While the ball moves, hold W A S D (or the on-screen arrows) to steer it slowly.</li>
   </ol>
-  <div class="dots"><i class="weak"></i><i class="normal"></i><i class="gold"></i><i class="mythic"></i><i class="ultra"></i></div>
-  <small>weak is easy to time, ultra is not</small>
-  <small>Sand slows the ball. Ramps launch it. Boosters speed it up. Ice is slippery, ponds cost a stroke, pink pads bounce you, and bridges, towers, cannons and cliffs get tougher every stage. Reach the flag to clear it.</small>
-  <small>Music: Beyond the Surface, Grace OST</small>
-  <small>Your best: <span id="mbest">0</span> m</small>
+  <div class="dots home"><i class="weak"></i><i class="normal"></i><i class="gold"></i><i class="mythic"></i><i class="ultra"></i></div>
+  <small class="home">weak is easy to time, ultra is not</small>
+  <small class="home">Ice is slippery, ponds cost a stroke, pink pads bounce you, and bridges, towers, cannons and cliffs get tougher every stage. Reach the flag to clear it.</small>
+  <small class="home">Music: Beyond the Surface, Grace OST</small>
+  <small class="home">Your best: <span id="mbest">0</span> m</small>
+
+  <div id="modes">
+    <h2>Choose a mode</h2>
+    <div class="cards">
+      <button id="classic" class="card"><b>Classic</b><span>Endless hills, stage after stage.</span></button>
+      <button id="mods" class="card" disabled><b>Modifier</b><span>Twists that change every shot.</span><em>Unreleased</em></button>
+    </div>
+    <button id="mback">back</button>
+  </div>
 </main>
 <button id="snd">sound on</button>
 <script src="music.js"></script>

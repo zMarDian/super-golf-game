@@ -45,3 +45,32 @@ small{font-size:14px;opacity:.6}
 #bar{border-radius:9px}
 #speed{position:fixed;top:16px;right:18px;font-size:22px;opacity:.75}
 #snd{position:fixed;right:14px;bottom:14px;z-index:5;font-size:14px;padding:4px 14px;background:rgba(255,255,255,.5)}
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#power{pointer-events:none}
+#snd{bottom:auto;top:14px}
+#speed{top:54px}
+#menu{overflow-y:auto;justify-content:safe center}
+#menu.modes-on .home{display:none}
+#modes{display:none;flex-direction:column;align-items:center;gap:16px}
+#menu.modes-on #modes{display:flex}
+#modes h2{font-size:28px;font-weight:400}
+.cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.card{display:flex;flex-direction:column;gap:6px;width:min(260px,80vw);padding:18px 16px;border-radius:22px;text-align:center}
+.card b{font-size:26px}
+.card span{font-size:14px;opacity:.75}
+.card em{font-style:normal;font-size:12px;background:var(--ink);color:#fff;border-radius:99px;padding:2px 12px;align-self:center}
+.card:disabled{opacity:.6;cursor:not-allowed;border-style:dashed}
+.card:disabled:hover{background:none;color:var(--ink)}
+#pad{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;
+padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));pointer-events:none}
+#pad div{display:flex;gap:14px;pointer-events:auto}
+#pad button{width:76px;height:76px;border-radius:50%;border:0;padding:0;background:rgba(36,64,90,.2);position:relative;touch-action:none}
+#pad button:hover{background:rgba(36,64,90,.2)}
+#pad button:active{background:rgba(36,64,90,.42)}
+#pad button::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:13px solid transparent}
+#pad [data-k=a]::after{border-right:19px solid var(--ink);border-left:0}
+#pad [data-k=d]::after{border-left:19px solid var(--ink);border-right:0}
+#pad [data-k=w]::after{border-bottom:19px solid var(--ink);border-top:0}
+#pad [data-k=s]::after{border-top:19px solid var(--ink);border-bottom:0}
+@media (max-height:520px){#menu{gap:6px}#menu h1{font-size:34px}.how,small{font-size:12px;line-height:1.5}#play{margin:2px 0;padding:6px 36px}#modes{gap:8px}}
+@media (pointer:coarse){button{min-height:44px}#hint{bottom:max(100px,12vh)}}
