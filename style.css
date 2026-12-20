@@ -24,9 +24,9 @@ button:hover,button:focus-visible{background:var(--ink);color:#fff;outline:none}
 #bar i:last-of-type{border-radius:0 9px 9px 0}
 #bar u{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;box-shadow:0 0 0 2px #fff}
 i.weak{background:var(--weak)}i.normal{background:var(--normal)}i.gold{background:var(--gold)}
-i.mythic{background:var(--mythic)}i.rainbow{background:var(--rb)}
+i.mythic{background:var(--mythic)}i.ultra{background:var(--rb)}
 .c-weak{color:#8498a6}.c-normal{color:#3b9ede}.c-gold{color:#dba000}.c-mythic{color:#8f3fe0}
-.c-rainbow{background:var(--rb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c-ultra{background:var(--rb);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 #toast{position:fixed;top:24%;left:0;right:0;text-align:center;font-size:clamp(30px,6vw,56px);font-weight:700;pointer-events:none;opacity:0}
 #toast.show{animation:pop 1.3s ease-out forwards}
@@ -43,3 +43,5 @@ background:rgba(248,252,255,.55);-webkit-backdrop-filter:blur(5px);backdrop-filt
 .dots i{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px}
 small{font-size:14px;opacity:.6}
 @media (prefers-reduced-motion:reduce){#toast.show{animation-duration:.01s}}
+#prog{width:min(260px,60vw);height:4px;margin:4px auto 6px;background:rgba(36,64,90,.15);border-radius:2px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--ink)}
