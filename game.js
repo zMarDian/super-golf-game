@@ -2,8 +2,8 @@
 'use strict';
 const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
 const TIERS=[{n:'weak',w:38,v:470,c:'#8498a6'},{n:'normal',w:28,v:720,c:'#3b9ede'},{n:'gold',w:18,v:970,c:'#dba000'},{n:'mythic',w:11,v:1230,c:'#8f3fe0'},{n:'ultra',w:5,v:1500}];
-const G=1500,BR=8,SX=120,FR={g:.9855,s:.9,b:.99,r:.992,u:1,w:.99};
-const LIP={s:'#e6cd8a',r:'#e9a46b',u:'#ffb23d',w:'#e3b27c'};
+const G=1500,BR=8,SX=120,FR={g:.9855,s:.9,b:.99,r:.992,u:1,w:.99,i:.9993,v:.9,c:.99};
+const LIP={s:'#e6cd8a',r:'#e9a46b',u:'#ffb23d',w:'#e3b27c',i:'#bfe6f7',v:'#8fd0ee',c:'#c48a52'};
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 /* sky top, sky bottom, 3 ridges, grass back, grass lip, earth */
 const THEMES=[
@@ -59,7 +59,7 @@ function deck(L,gap){                                                       // w
 function feature(){
   const n=stageAt(gx),e=END(n),s=Math.min(n,5);
   if(gx<e&&gx+1300>=e){run(e+250-gx,0,'g',1);return}                         // flat plaza around the flag
-  const tbl=[['pit',.1+.03*s],['ramp',.2],['boost',.1],['deck',.14],['wall',n>1?.12+.02*s:0],['stairs',n>2?.1:0],['jump',n>3?.12:0],['hill',.45]];
+  const tbl=[['pit',.1+.03*s],['ramp',.2],['boost',.1],['deck',.14],['wall',n>1?.12+.02*s:0],['stairs',n>2?.1:0],['jump',n>3?.12:0],['ice',.08],['pond',n>1?.09+.01*s:0],['tower',n>1?.1:0],['cannon',n>2?.08:0],['bowl',n>1?.07:0],['hill',.4]];
   let r=R()*tbl.reduce((a,b)=>a+b[1],0),k=0;while(r>tbl[k][1]&&k<tbl.length-1){r-=tbl[k][1];k++}
   switch(tbl[k][0]){
     case'pit':{const h=rn(90,110),d=rn(14,18);run(60,0,'g',1);run(h,d,'s');run(h,-d,'s');run(60,0,'g',1);break}
@@ -71,6 +71,14 @@ function feature(){
     case'stairs':{run(80,0,'g',1);const c=Math.min(2+n,5),h=rn(26,34);for(let i=1;i<=c;i++)blk(70,i*h);run(100,0,'g',1);break}  // stage 3
     case'jump':{run(rn(40,100),0,'g',1);run(120,0,'u',1);run(60,0,'g',1);run(rn(100,130),-rn(35,60),'r',1);P[P.length-1].wr=1;   // chasm jump, stage 4
       gx+=rn(220,340);gy=Math.min(gy+rn(0,60),690);const n0=P.length;run(rn(260,420),rn(0,40),'g');P[n0].wl=1;break}
+    case'ice':run(60,0,'g',1);run(rn(220,320),0,'i',1);run(60,0,'g',1);break;                         // slippery stretch
+    case'pond':{const h=rn(100,130),d=rn(34,46),y0=gy;run(50,0,'g',1);const m0=P.length;             // water costs a stroke, stage 2
+      run(h,d,'v');run(h,-d,'v');for(let i=m0;i<P.length;i++)P[i].wy=y0;run(50,0,'g',1);break}
+    case'tower':{run(60,0,'g',1);run(120,0,'u',1);run(40,0,'g',1);const h=rn(70,90+12*s),b0=gy;    // wooden launch tower
+      run(rn(240,320),-h,'r',1);seg(gx,gx+rn(120,200),gy,gy,'w',900);const q=P[P.length-1];q.ba=b0;q.wr=1;
+      gx=q.x2;gy=b0;run(rn(260,400),rn(0,40),'g');break}
+    case'cannon':run(80,0,'g',1);run(50,0,'c',1);run(160,0,'g',1);break;                            // fires you ahead, stage 3
+    case'bowl':{const d=rn(90,130);run(rn(180,240),d,'g');run(rn(180,240),-d,'g');break}             // steep valley
     default:{const A=90+15*Math.min(n,6);let d=rn(-A,A);if(gy+d<300||gy+d>660)d=-d;run(rn(280,560),d,'g')}
   }
 }
@@ -94,7 +102,7 @@ function sub(dt){
   const sy=ly(p,b.x),pen=b.y+BR-sy;
   if(pen<=0||pen>=11)return;
   const L=Math.hypot(p.x2-p.x1,p.y2-p.y1),tx=(p.x2-p.x1)/L,ty=(p.y2-p.y1)/L,nx=ty,ny=-tx;
-  b.y=sy-BR;b.on=p.t;
+  b.y=sy-BR;b.on=p.t;if(p.t=='v')b.drown=1;
   const vn=b.vx*nx+b.vy*ny;
   if(vn<0){
     const tvx=b.vx-vn*nx,tvy=b.vy-vn*ny;
@@ -103,6 +111,7 @@ function sub(dt){
   }
   const f=Math.pow(FR[p.t],dt*60);b.vx*=f;b.vy*=f;
   if(p.t=='u'){b.vx+=tx*2200*dt;b.vy+=ty*2200*dt}                         // booster pad
+  else if(p.t=='c'){b.vx=720;b.vy=-950}                                    // wooden cannon
   else if(Math.hypot(b.vx,b.vy)<14&&Math.abs(ty)<.1)b.vx=b.vy=0;
 }
 
@@ -127,7 +136,7 @@ function settle(){
   const d=dist();if(d>best){best=d;try{localStorage.setItem('sgg-best',best)}catch(e){}}
   say(b.on=='s'?'in sand: shots are 20% weaker. Click the ball':'click the ball');
 }
-function fall(){strokes++;toast('out of bounds +1','weak');ball.x=safe.x;ball.y=safe.y;ball.vx=ball.vy=0;ball.rest=ball.on=null;S='idle';say('click the ball')}
+function fall(m){strokes++;toast((m||'out of bounds')+' +1','weak');ball.x=safe.x;ball.y=safe.y;ball.vx=ball.vy=0;ball.rest=ball.on=null;S='idle';say('click the ball')}
 const tierAt=t=>{let c=0;for(let i=0;i<5;i++){c+=TIERS[i].w;if(t*100<=c)return i}return 4};
 
 const KEYMAP={KeyW:'w',ArrowUp:'w',KeyA:'a',ArrowLeft:'a',KeyS:'s',ArrowDown:'s',KeyD:'d',ArrowRight:'d'};
@@ -191,8 +200,29 @@ function terrain(x0,x1){
     if(p.t=='w'){const h=p.ba-y1+6;cx.fillStyle='#c48a52';cx.fillRect(x1,y1,x2-x1,h);cx.strokeStyle='#8a5d34';cx.lineWidth=2;
       for(let y=y1+16;y<y1+h;y+=16)ln(x1,y,x2,y);cx.strokeRect(x1,y1,x2-x1,h)}
     if(p.t=='r'){cx.fillStyle='#c9783f';poly([[x1,y1],[x2,y2],[x2,y2+16],[x1,y1+16]])}
+    if(p.t=='v'){cx.fillStyle='rgba(74,168,221,.6)';poly([[x1,y1],[x2,y2],[x2,p.wy],[x1,p.wy]])}
+    if(p.t=='c'){const m=(x1+x2)/2;cx.save();cx.translate(m,y1-6);cx.rotate(-.92);cx.fillStyle='#8a5d34';cx.fillRect(-6,-9,48,18);cx.restore();
+      cx.fillStyle='#c48a52';cx.beginPath();circ(m,y1-4,15);cx.fill()}
     cx.lineWidth=8;cx.strokeStyle=LIP[p.t]||rgb(6);ln(x1,y1+4,x2,y2+4);
     if(p.t=='u'){const m=(x1+x2)/2,y=ly(p,m);cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.moveTo(m-7,y-14);cx.lineTo(m+3,y-8);cx.lineTo(m-7,y-2);cx.stroke()}
+  }
+}
+const hsh=x=>{const v=Math.sin(x*12.9898)*43758.5453;return v-Math.floor(v)};
+function windmill(X,y,T){
+  cx.fillStyle='#c48a52';poly([[X-14,y],[X+14,y],[X+8,y-70],[X-8,y-70]]);
+  cx.fillStyle='#8a5d34';poly([[X-10,y-70],[X+10,y-70],[X,y-84]]);
+  cx.strokeStyle='#8a5d34';cx.lineWidth=4;cx.lineCap='round';
+  for(let i=0;i<4;i++){const a=T*.8+i*1.5708;ln(X,y-66,X+Math.cos(a)*40,y-66+Math.sin(a)*40)}
+  cx.lineCap='butt';
+}
+function decor(x0,x1,T){                                                     // scenery on the depth strip, changes with the stage theme
+  for(let x=Math.floor(x0/140)*140;x<x1;x+=140){
+    const h=hsh(x),p=surf(x);if(h<.45||!p||p.t!='g')continue;
+    const y=ly(p,x)-22,X=x+16+h*60-30,th=(stageAt(x)-1)%5;
+    if(h>.93){windmill(X,y,T);continue}
+    if(th==1){cx.fillStyle='#4f9a62';cx.fillRect(X-4,y-46,8,46);cx.fillRect(X-14,y-34,10,5);cx.fillRect(X-14,y-44,5,15);cx.fillRect(X+4,y-28,10,5);cx.fillRect(X+9,y-38,5,15)}
+    else{cx.fillStyle='#8a5d34';cx.fillRect(X-3,y-14,6,14);cx.fillStyle=rgb(6);
+      if(th==2||th==3)poly([[X-16,y-12],[X+16,y-12],[X,y-60]]);else{cx.beginPath();circ(X,y-30,18);cx.fill()}}
   }
 }
 function trace(v,d,col,al){                                                      // predicted flight path
@@ -223,7 +253,7 @@ function draw(T){
   cx.fill();
   cx.setTransform(DPR*sc,0,0,DPR*sc,DPR*(W/2-cam.x*sc),DPR*(H/2-cam.y*sc));
   const x0=cam.x-W/2/sc-80,x1=cam.x+W/2/sc+80;
-  terrain(x0,x1);
+  terrain(x0,x1);decor(x0,x1,T);
   for(let n=stageAt(x0);END(n)<x1;n++){                                       // stage flags
     const fx=END(n),p=surf(fx);if(!p)continue;const fy=ly(p,fx);
     cx.strokeStyle='#24405a';cx.lineWidth=3;ln(fx,fy,fx,fy-90);cx.fillStyle='#ef6a5b';poly([[fx,fy-90],[fx+44,fy-76],[fx,fy-62]]);
@@ -258,7 +288,8 @@ function frame(now){
       b.vx+=tl.x*45*dt;b.vy+=tl.y*110*dt;
       $('speed').textContent=Math.round(Math.hypot(b.vx,b.vy)*.08)+' km/h';
       b.on=null;for(let i=0;i<4;i++)sub(dt/4);
-      if(b.y>1100)fall();
+      if(b.drown){b.drown=0;fall('splash')}
+      else if(b.y>1100)fall();
       else{b.still=b.on&&Math.hypot(b.vx,b.vy)<20?b.still+dt:0;if(b.still>.45)settle()}
     }
     if(S!='menu'&&b.x>=END(stage)){stage++;toast('stage '+stage,'gold')}
