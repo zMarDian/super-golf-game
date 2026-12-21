@@ -14,6 +14,7 @@
 <div id="hud" hidden>
   <button id="back">menu</button>
   <div id="speed" hidden></div>
+  <div id="abhud"></div>
   <div id="dist"><b id="m">0</b><span>m</span></div>
   <div id="prog"><i id="pf"></i></div>
   <div id="sub">stage <span id="stg">1</span>, best <span id="best">0</span> m, strokes <span id="st">0</span></div>
@@ -26,6 +27,7 @@
 
 <div id="pad" hidden>
   <div><button data-k="a" aria-label="steer left"></button><button data-k="d" aria-label="steer right"></button></div>
+  <div id="abil"></div>
   <div><button data-k="w" aria-label="steer up"></button><button data-k="s" aria-label="steer down"></button></div>
 </div>
 
@@ -36,6 +38,7 @@
   <h1>Super <b>Golf</b> Game</h1>
   <p>endless rolling hills, stage after stage</p>
   <button id="play" class="home">Play</button>
+  <button id="settingsBtn" class="home">Settings</button>
   <ol class="how home">
     <li>Aim with the mouse, then click or press space to lock. On a phone, drag anywhere and let go.</li>
     <li>Click or tap again to stop the power meter.</li>
@@ -58,9 +61,23 @@
   </div>
 <div id="traits">
     <h2>Traits and charms</h2>
-    <p>Nothing to equip yet. Traits and charms will show up here.</p>
+    <p>Traits use ability keys while the ball is moving, once per shot. Charms are always on.</p>
+    <h3>Traits <span id="tcount"></span></h3>
+    <div id="tgrid" class="grid"></div>
+    <h3>Charms <span id="ccount"></span></h3>
+    <div id="cgrid" class="grid"></div>
     <button id="tplay" class="card go"><b>Play</b></button>
     <button id="tback">back</button>
+  </div>
+  <div id="settings">
+    <h2>Settings</h2>
+    <h3>Steering</h3>
+    <div id="ksteer" class="grid"></div>
+    <h3>Ability keys</h3>
+    <p>Pick a key already used by something else and the two swap.</p>
+    <div id="kabil" class="grid"></div>
+    <button id="kreset">reset keys</button>
+    <button id="sback">back</button>
   </div>
 </main>
 <button id="snd">sound on</button>

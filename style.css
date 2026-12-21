@@ -80,3 +80,23 @@ padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-le
 .go{width:min(200px,70vw);padding:12px 16px}
 #menu.traits-on #traits{display:flex}
 #menu.traits-on #modes,#menu.traits-on .home{display:none}
+#settings{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#menu.settings-on #settings{display:flex}
+#menu.settings-on .home,#menu.settings-on #modes{display:none}
+#traits h3,#settings h3{font-size:18px;font-weight:400;opacity:.8}
+#settings p{font-size:14px;opacity:.65}
+.grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:min(940px,94vw)}
+.item{width:156px;padding:10px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.item svg,#abil svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.item b{font-size:15px}
+.item small{font-size:12px;opacity:.8;line-height:1.25}
+.item em{font-style:normal;font-size:11px;border:1px solid currentColor;border-radius:99px;padding:0 8px;opacity:.85}
+.item.on{background:var(--ink);color:#fff}
+.kb{display:flex;justify-content:space-between;gap:14px;width:min(300px,86vw);padding:6px 16px;border-radius:14px;text-align:left;font-size:14px}
+.kb.listen{background:var(--ink);color:#fff}
+#abhud{position:fixed;top:56px;left:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:14px;pointer-events:none;text-align:left}
+#abhud span{background:rgba(255,255,255,.55);border-radius:99px;padding:2px 12px}
+#abhud b{display:inline-block;min-width:18px;text-align:center;margin-right:4px;border-right:1px solid rgba(36,64,90,.3);padding-right:6px}
+#abhud .ch{border:1.5px dashed var(--ink);background:none}
+#abhud .used,#abil .used{opacity:.35}
+#abil button svg{width:36px;height:36px;stroke:var(--ink)}
