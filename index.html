@@ -31,6 +31,13 @@
   <div><button data-k="w" aria-label="steer up"></button><button data-k="s" aria-label="steer down"></button></div>
 </div>
 
+<div id="reward" hidden>
+  <h2 id="rtitle">Difficulty level 2</h2>
+  <p>Pick one trait and one charm for the rest of the run.</p>
+  <h3>Trait</h3><div id="rt" class="grid"></div>
+  <h3>Charm</h3><div id="rc" class="grid"></div>
+  <button id="rgo" class="card go" disabled><b>Continue</b></button>
+</div>
 <div id="toast"></div>
 <div id="hint"></div>
 
@@ -47,7 +54,7 @@
   </ol>
   <div class="dots home"><i class="weak"></i><i class="normal"></i><i class="gold"></i><i class="mythic"></i><i class="ultra"></i></div>
   <small class="home">weak is easy to time, ultra is not</small>
-  <small class="home">Ice is slippery, ponds cost a stroke, pink pads bounce you, and bridges, towers, cannons and cliffs get tougher every stage. Reach the flag to clear it.</small>
+  <small class="home">Ice is slippery, ponds cost a stroke, pink pads bounce you, and bridges, towers, cannons and cliffs get tougher every stage. Enemies show up in Classic. Reach the flag to clear a stage, and every 5 stages the difficulty goes up.</small>
   <small class="home">Music: Clair de Lune (Debussy) in the menu, 8bt in Classic, Beyond the Surface in Zen. 8bt and Beyond the Surface are from Grace.</small>
   <small class="home">Your best: <span id="mbest"></span></small>
 
@@ -61,7 +68,7 @@
   </div>
 <div id="traits">
     <h2>Traits and charms</h2>
-    <p>Traits use ability keys while the ball is moving, once per shot. Charms are always on.</p>
+    <p>Traits use ability keys while the ball is moving, once per shot. Charms are always on. Every 5 stages the difficulty level goes up and you pick 1 of 2 new traits and 1 of 2 new charms.</p>
     <h3>Traits <span id="tcount"></span></h3>
     <div id="tgrid" class="grid"></div>
     <h3>Charms <span id="ccount"></span></h3>

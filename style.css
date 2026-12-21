@@ -100,3 +100,9 @@ padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-le
 #abhud .ch{border:1.5px dashed var(--ink);background:none}
 #abhud .used,#abil .used{opacity:.35}
 #abil button svg{width:36px;height:36px;stroke:var(--ink)}
+#reward{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;text-align:center;padding:20px;overflow-y:auto;background:rgba(248,252,255,.6);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#reward h2{font-size:30px;font-weight:400}
+#reward h3{font-size:18px;font-weight:400;opacity:.8}
+#reward p{opacity:.7}
+#rgo:disabled{opacity:.4;cursor:not-allowed}
+#abil{flex-wrap:wrap;justify-content:center;max-width:46vw}
